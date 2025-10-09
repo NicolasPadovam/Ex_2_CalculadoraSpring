@@ -10,20 +10,33 @@ import java.math.BigDecimal;
 
 @Controller
 public class CalculadoraController {
-//ELE SO CHAMA O SERVICE E RECEBE REQUISIÇÕES
+    //ELE SO CHAMA O SERVICE E RECEBE REQUISIÇÕES (Gerencia a Aplicação)
     private final CalculadoraService service;
 
-    public CalculadoraController(CalculadoraService service){
+    public CalculadoraController(CalculadoraService service) {
         this.service = service;
     }
 
-
     @PostMapping("/calcular")
-    public String calcular (@RequestParam String valor1,@RequestParam String valor2, @RequestParam String operacao, Model model){
+    public String calcular(@RequestParam String valor1, @RequestParam String valor2,
+                           @RequestParam String operacao, Model model) {
+        BigDecimal resultado = null;
+        String erro = "";
 
-        BigDecimal resultado = service.calcular(valor1, valor2, operacao);
+        try {
+            resultado = service.calcular(valor1,valor2,operacao);
+        } catch (Exception e){
+            erro = e.getMessage();
+        }
 
-        return "index";
+       model.addAttribute("resultado",resultado);
+       model.addAttribute("erro",erro);
+       model.addAttribute("valor1", valor1);
+       model.addAttribute("valor2", valor2);
+       model.addAttribute("operacao", operacao);
+
+       return "index";
+
     }
 
 }
